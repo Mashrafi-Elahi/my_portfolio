@@ -29,6 +29,8 @@ class _ContactFormDialogState extends State<ContactFormDialog> {
   final ContactFormService _service = ContactFormService();
   bool _sending = false;
   bool _sent = false;
+  static DateTime? _lastSent;
+  static const Duration cooldown = Duration(seconds: 60);
   String? _status;
 
   @override
@@ -58,13 +60,26 @@ class _ContactFormDialogState extends State<ContactFormDialog> {
 
   String? _validateDetails(String? value) {
     final String details = value?.trim() ?? '';
-    if (details.length < 20) return 'Add a bit more detail, at least 20 characters.';
-    if (details.length > 2000) return 'Keep the message under 2,000 characters.';
+    if (details.length < 20) {
+      return 'Add a bit more detail, at least 20 characters.';
+    }
+    if (details.length > 2000) {
+      return 'Keep the message under 2,000 characters.';
+    }
     return null;
   }
 
   Future<void> _submit() async {
     if (_sending || !(_formKey.currentState?.validate() ?? false)) return;
+    final DateTime? last = _lastSent;
+    if (last != null && DateTime.now().difference(last) < cooldown) {
+      setState(() {
+        _sent = false;
+        _status =
+            'Your last message was sent. Wait a minute before sending another.';
+      });
+      return;
+    }
     setState(() {
       _sending = true;
       _sent = false;
@@ -81,6 +96,7 @@ class _ContactFormDialogState extends State<ContactFormDialog> {
     setState(() {
       _sending = false;
       _sent = result.sent;
+      if (result.sent) _lastSent = DateTime.now();
       _status = result.message;
     });
     if (result.sent) {
@@ -205,7 +221,9 @@ class _ContactFormDialogState extends State<ContactFormDialog> {
                         style: body(
                           size: 15,
                           weight: 650,
-                          color: _sent ? p.pass : Theme.of(context).colorScheme.error,
+                          color: _sent
+                              ? p.pass
+                              : Theme.of(context).colorScheme.error,
                         ),
                       ),
                     ),
