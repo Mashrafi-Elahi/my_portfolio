@@ -1,16 +1,14 @@
 name: mashrafi_editorial_portfolio
 publish_to: "none"
-description: Mashrafi Elahi's warm editorial Flutter portfolio with conditional project previews.
-version: 1.1.0+2
+description: Mashrafi Elahi's portfolio, built around an agentic build run.
+version: 2.0.0+3
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
 
 dependencies:
-  animated_text_kit: ^4.3.0
   flutter:
     sdk: flutter
-  flutter_svg: ^2.3.0
   http: ^1.6.0
 
 dev_dependencies:
@@ -21,5 +19,11 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/images/
-    - assets/icons/tools/
+    - assets/images/project_doctordesk.png
+  fonts:
+    - family: Bricolage
+      fonts:
+        - asset: assets/fonts/BricolageGrotesque.ttf
+    - family: PublicSans
+      fonts:
+        - asset: assets/fonts/PublicSans.ttf
