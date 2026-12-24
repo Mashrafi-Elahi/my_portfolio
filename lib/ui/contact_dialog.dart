@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../contact_form_service.dart';
+import '../platform/open_link.dart';
+import '../portfolio_data.dart';
 import 'common.dart';
 import 'tokens.dart';
 
@@ -13,7 +15,9 @@ Future<void> showContactForm(BuildContext context) {
 }
 
 class ContactFormDialog extends StatefulWidget {
-  const ContactFormDialog({super.key});
+  const ContactFormDialog({this.service, super.key});
+
+  final ContactFormService? service;
 
   @override
   State<ContactFormDialog> createState() => _ContactFormDialogState();
@@ -26,7 +30,8 @@ class _ContactFormDialogState extends State<ContactFormDialog> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _topicController = TextEditingController();
   final TextEditingController _detailsController = TextEditingController();
-  final ContactFormService _service = ContactFormService();
+  late final ContactFormService _service =
+      widget.service ?? ContactFormService();
   bool _sending = false;
   bool _sent = false;
   static DateTime? _lastSent;
@@ -44,7 +49,7 @@ class _ContactFormDialogState extends State<ContactFormDialog> {
 
   String? _validateEmail(String? value) {
     final String email = value?.trim() ?? '';
-    if (email.isEmpty) return 'Enter your email so I can reply.';
+    if (email.isEmpty) return null;
     if (email.length > 254 || !_email.hasMatch(email)) {
       return 'Enter a valid email, like you@example.com.';
     }
@@ -140,7 +145,7 @@ class _ContactFormDialogState extends State<ContactFormDialog> {
                         child: Semantics(
                           header: true,
                           child: Text(
-                            'Send a message',
+                            'Contact me',
                             style: display(
                               size: narrow ? 32 : 42,
                               weight: 760,
@@ -158,87 +163,96 @@ class _ContactFormDialogState extends State<ContactFormDialog> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
-                  Text(
-                    'Your email becomes the reply address. My own address is never shown on this site.',
-                    style: body(size: 16, color: p.muted),
-                  ),
-                  const SizedBox(height: 26),
-                  TextFormField(
-                    key: const Key('contact-email'),
-                    controller: _emailController,
-                    enabled: !_sending,
-                    keyboardType: TextInputType.emailAddress,
-                    autofillHints: const <String>[AutofillHints.email],
-                    textInputAction: TextInputAction.next,
-                    maxLength: 254,
-                    buildCounter: _noCounter,
-                    validator: _validateEmail,
-                    style: body(size: 16, color: p.ink),
-                    decoration: const InputDecoration(
-                      labelText: 'Your email',
-                      hintText: 'you@example.com',
+                  const SizedBox(height: 22),
+                  if (!_service.isConfigured) ...<Widget>[
+                    Text(
+                      'The message form opens soon. Until then, message me on LinkedIn.',
+                      key: const Key('contact-closed'),
+                      style: body(size: 17, color: p.ink),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    key: const Key('contact-topic'),
-                    controller: _topicController,
-                    enabled: !_sending,
-                    textInputAction: TextInputAction.next,
-                    validator: _validateTopic,
-                    maxLength: 120,
-                    style: body(size: 16, color: p.ink),
-                    decoration: const InputDecoration(
-                      labelText: 'Topic',
-                      hintText: 'Internship, project, hackathon team',
+                    const SizedBox(height: 20),
+                    ActionButton(
+                      key: const Key('contact-linkedin'),
+                      label: 'Message on LinkedIn',
+                      icon: Icons.open_in_new_rounded,
+                      onTap: () => openExternalLink(PortfolioData.linkedInUrl),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  TextFormField(
-                    key: const Key('contact-details'),
-                    controller: _detailsController,
-                    enabled: !_sending,
-                    keyboardType: TextInputType.multiline,
-                    minLines: 5,
-                    maxLines: 8,
-                    maxLength: 2000,
-                    validator: _validateDetails,
-                    style: body(size: 16, color: p.ink),
-                    decoration: const InputDecoration(
-                      labelText: 'Message',
-                      hintText: 'What are you building, and how can I help?',
-                      alignLabelWithHint: true,
-                    ),
-                  ),
-                  if (_status != null) ...<Widget>[
-                    const SizedBox(height: 8),
-                    Semantics(
-                      liveRegion: true,
-                      child: Text(
-                        _status!,
-                        key: const Key('contact-status'),
-                        style: body(
-                          size: 15,
-                          weight: 650,
-                          color: _sent
-                              ? p.pass
-                              : Theme.of(context).colorScheme.error,
-                        ),
+                  ] else ...<Widget>[
+                    TextFormField(
+                      key: const Key('contact-topic'),
+                      controller: _topicController,
+                      enabled: !_sending,
+                      textInputAction: TextInputAction.next,
+                      validator: _validateTopic,
+                      maxLength: 120,
+                      style: body(size: 16, color: p.ink),
+                      decoration: const InputDecoration(
+                        labelText: 'Topic',
+                        hintText: 'Internship, project, hackathon team',
                       ),
                     ),
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      key: const Key('contact-details'),
+                      controller: _detailsController,
+                      enabled: !_sending,
+                      keyboardType: TextInputType.multiline,
+                      minLines: 5,
+                      maxLines: 8,
+                      maxLength: 2000,
+                      validator: _validateDetails,
+                      style: body(size: 16, color: p.ink),
+                      decoration: const InputDecoration(
+                        labelText: 'Message',
+                        hintText: 'What are you building, and how can I help?',
+                        alignLabelWithHint: true,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      key: const Key('contact-email'),
+                      controller: _emailController,
+                      enabled: !_sending,
+                      keyboardType: TextInputType.emailAddress,
+                      autofillHints: const <String>[AutofillHints.email],
+                      maxLength: 254,
+                      buildCounter: _noCounter,
+                      validator: _validateEmail,
+                      style: body(size: 16, color: p.ink),
+                      decoration: const InputDecoration(
+                        labelText: 'Your email, if you want a reply',
+                        hintText: 'you@example.com',
+                      ),
+                    ),
+                    if (_status != null) ...<Widget>[
+                      const SizedBox(height: 8),
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          _status!,
+                          key: const Key('contact-status'),
+                          style: body(
+                            size: 15,
+                            weight: 650,
+                            color: _sent
+                                ? p.pass
+                                : Theme.of(context).colorScheme.error,
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 20),
+                    ActionButton(
+                      key: const Key('contact-submit'),
+                      label: _sending
+                          ? 'Sending'
+                          : _sent
+                              ? 'Message sent'
+                              : 'Send message',
+                      icon: _sent ? Icons.check_rounded : Icons.send_rounded,
+                      onTap: _submit,
+                    ),
                   ],
-                  const SizedBox(height: 20),
-                  ActionButton(
-                    key: const Key('contact-submit'),
-                    label: _sending
-                        ? 'Sending'
-                        : _sent
-                            ? 'Message sent'
-                            : 'Send message',
-                    icon: _sent ? Icons.check_rounded : Icons.send_rounded,
-                    onTap: _submit,
-                  ),
                 ],
               ),
             ),

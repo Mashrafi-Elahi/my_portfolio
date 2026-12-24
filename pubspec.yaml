@@ -1,6 +1,6 @@
 name: mashrafi_editorial_portfolio
 publish_to: "none"
-description: Mashrafi Elahi's portfolio, built around an agentic build run.
+description: Mashrafi Elahi's portfolio, where a swarm of agents builds the page.
 version: 2.0.0+3
 
 environment:
@@ -19,7 +19,9 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/images/project_doctordesk.png
+    - assets/images/projects/
+    - assets/images/portrait/
+    - assets/images/nsi_team_logo.png
   fonts:
     - family: Bricolage
       fonts:

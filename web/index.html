@@ -1,26 +1,48 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <base href="$FLUTTER_BASE_HREF">
   <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="Mashrafi Elahi, CSE undergraduate at BUP in Dhaka. Builds and ships full-stack, Flutter and AI-agent products, and plays CTFs.">
-  <meta name="theme-color" content="#2448C9">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta property="og:title" content="Mashrafi Elahi, builder of agentic software">
-  <meta property="og:description" content="Projects, internship work and CTF results: CoTwin, Night Watch, MFS Super Agent, KnowledgeNest AI and DoctorDesk.">
-  <title>Mashrafi Elahi, builder of agentic software</title>
+  <title>Mashrafi Elahi: AI engineer and mobile developer</title>
+  <meta name="description" content="AI engineer who builds mobile apps and rarely skips a hackathon.">
+  <meta name="author" content="Mashrafi Elahi">
+  <meta name="theme-color" content="#2448C9">
+  <link rel="canonical" href="https://mashrafi-elahi.github.io/my_portfolio/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mashrafi-elahi.github.io/my_portfolio/">
+  <meta property="og:title" content="Mashrafi Elahi: AI engineer and mobile developer">
+  <meta property="og:description" content="Mobile apps, hackathon projects and internship work. Watch a swarm of agents build the page.">
+  <meta property="og:image" content="https://mashrafi-elahi.github.io/my_portfolio/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Mashrafi Elahi's portfolio, with a photo of Mashrafi">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.json">
+  <style>
+    body { margin: 0; background: #2448c9; }
+    #intro { position: fixed; inset: 0; box-sizing: border-box; padding: 100px 22px 32px; color: #fff; font: 17px/1.55 system-ui, sans-serif; }
+    #intro > div { max-width: 1180px; margin: 0 auto; }
+    #intro h1 { font-size: clamp(48px, 9vw, 104px); line-height: .95; margin: 0 0 24px; }
+    #intro p { max-width: 560px; margin: 0 0 16px; }
+    #intro a { color: #fff; }
+  </style>
 </head>
-<body style="margin:0;background:#2448C9">
-  <noscript>
-    <main style="font-family:sans-serif;color:#fff;padding:32px;max-width:640px">
-      <h1>Mashrafi Elahi</h1>
-      <p>CSE undergraduate at BUP in Dhaka. I build and ship full-stack, Flutter and AI-agent products, and play CTFs.</p>
-      <p><a style="color:#fff" href="https://github.com/Mashrafi-Elahi">GitHub</a> &middot; <a style="color:#fff" href="https://www.linkedin.com/in/mashrafielahi/">LinkedIn</a> &middot; <a style="color:#fff" href="cv/Mashrafi-Elahi-CV.pdf">CV</a></p>
-    </main>
-  </noscript>
+<body>
+  <main id="intro">
+    <div>
+      <h1>Mashrafi<br>Elahi</h1>
+      <p>AI engineer who builds mobile apps and rarely skips a hackathon.</p>
+      <p>I turn ideas into working products with Flutter and AI. CSE undergraduate at Bangladesh University of Professionals, batch of 23.</p>
+      <p><a href="https://github.com/Mashrafi-Elahi">GitHub</a> &middot; <a href="https://www.linkedin.com/in/mashrafielahi/">LinkedIn</a> &middot; <a href="cv/Mashrafi-Elahi-CV.pdf">CV</a></p>
+    </div>
+  </main>
+  <script>
+    addEventListener('flutter-first-frame', function () {
+      document.getElementById('intro').remove();
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

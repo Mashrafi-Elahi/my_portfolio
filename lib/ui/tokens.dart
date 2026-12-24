@@ -15,6 +15,8 @@ class Palette extends ThemeExtension<Palette> {
     required this.blueprintInk,
     required this.blueprintMuted,
     required this.running,
+    required this.code,
+    this.isSecure = false,
   });
 
   static const Palette light = Palette(
@@ -30,21 +32,40 @@ class Palette extends ThemeExtension<Palette> {
     blueprintInk: Color(0xFFFFFFFF),
     blueprintMuted: Color(0xFFC9D4FA),
     running: Color(0xFFF2B33D),
+    code: Color(0xFFFFFFFF),
   );
 
   static const Palette dark = Palette(
     isDark: true,
-    ground: Color(0xFF101826),
-    surface: Color(0xFF172235),
-    ink: Color(0xFFE6ECF5),
-    muted: Color(0xFF9AA8C0),
-    line: Color(0xFF2C3A52),
+    ground: Color(0xFF0E1320),
+    surface: Color(0xFF171E30),
+    ink: Color(0xFFE8ECF6),
+    muted: Color(0xFFA3AEC6),
+    line: Color(0xFF2B3550),
     link: Color(0xFF9DB2FF),
     pass: Color(0xFF5BC995),
-    blueprint: Color(0xFF1B348F),
-    blueprintInk: Color(0xFFFFFFFF),
-    blueprintMuted: Color(0xFFB8C6F5),
+    blueprint: Color(0xFF141B2E),
+    blueprintInk: Color(0xFFB9C8FF),
+    blueprintMuted: Color(0xFFA3AEC6),
     running: Color(0xFFF2B33D),
+    code: Color(0xFFF2F5FF),
+  );
+
+  static const Palette secure = Palette(
+    isDark: true,
+    isSecure: true,
+    ground: Color(0xFF071A1C),
+    surface: Color(0xFF0D2629),
+    ink: Color(0xFFE0F5F0),
+    muted: Color(0xFF93B8B2),
+    line: Color(0xFF1F4447),
+    link: Color(0xFF6FE0C8),
+    pass: Color(0xFF6FE0C8),
+    blueprint: Color(0xFF04211F),
+    blueprintInk: Color(0xFF6FE0C8),
+    blueprintMuted: Color(0xFF9CC9C0),
+    running: Color(0xFFF2B33D),
+    code: Color(0xFFFFFFFF),
   );
 
   final bool isDark;
@@ -59,6 +80,8 @@ class Palette extends ThemeExtension<Palette> {
   final Color blueprintInk;
   final Color blueprintMuted;
   final Color running;
+  final Color code;
+  final bool isSecure;
 
   @override
   Palette copyWith() => this;
@@ -80,6 +103,8 @@ class Palette extends ThemeExtension<Palette> {
       blueprintInk: mix(blueprintInk, other.blueprintInk),
       blueprintMuted: mix(blueprintMuted, other.blueprintMuted),
       running: mix(running, other.running),
+      code: mix(code, other.code),
+      isSecure: t < .5 ? isSecure : other.isSecure,
     );
   }
 }

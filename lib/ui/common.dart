@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../platform/open_link.dart';
+import '../portfolio_data.dart';
+import 'brand_marks.dart';
 import 'tokens.dart';
 
 /// Clickable region with a visible keyboard focus ring and hover state.
@@ -83,8 +85,7 @@ class HoverScope extends InheritedWidget {
       false;
 
   @override
-  bool updateShouldNotify(HoverScope oldWidget) =>
-      hovered != oldWidget.hovered;
+  bool updateShouldNotify(HoverScope oldWidget) => hovered != oldWidget.hovered;
 }
 
 enum ButtonTone { solid, outline, onBlueprint, onBlueprintOutline }
@@ -95,6 +96,7 @@ class ActionButton extends StatelessWidget {
     required this.onTap,
     this.icon,
     this.tone = ButtonTone.solid,
+    this.dense = false,
     super.key,
   });
 
@@ -102,6 +104,7 @@ class ActionButton extends StatelessWidget {
   final VoidCallback onTap;
   final IconData? icon;
   final ButtonTone tone;
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
@@ -131,8 +134,8 @@ class ActionButton extends StatelessWidget {
           final bool hot = HoverScope.of(context);
           return AnimatedContainer(
             duration: const Duration(milliseconds: 140),
-            constraints: const BoxConstraints(minHeight: 48),
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            constraints: BoxConstraints(minHeight: dense ? 44 : 48),
+            padding: EdgeInsets.symmetric(horizontal: dense ? 13 : 20),
             decoration: BoxDecoration(
               color: fill == Colors.transparent && hot
                   ? text.withValues(alpha: .08)
@@ -145,9 +148,15 @@ class ActionButton extends StatelessWidget {
               children: <Widget>[
                 if (icon != null) ...<Widget>[
                   Icon(icon, size: 18, color: text),
-                  const SizedBox(width: 10),
+                  SizedBox(width: dense ? 7 : 10),
                 ],
-                Text(label, style: body(size: 15, weight: 650, color: text)),
+                Flexible(
+                  child: Text(
+                    label,
+                    style:
+                        body(size: dense ? 14 : 15, weight: 650, color: text),
+                  ),
+                ),
               ],
             ),
           );
@@ -226,7 +235,7 @@ class Section extends StatelessWidget {
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: maxContentWidth),
-          child: child,
+          child: SizedBox(width: double.infinity, child: child),
         ),
       ),
     );
@@ -243,30 +252,283 @@ class SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final Palette p = context.palette;
     final bool wide = MediaQuery.sizeOf(context).width >= 800;
-    return Semantics(
-      header: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Semantics(
+          header: true,
+          child: Text(
             title,
             style: display(
               size: wide ? 56 : 38,
               weight: 760,
               width: 82,
-              height: 1,
               color: p.ink,
             ),
           ),
-          if (lede != null) ...<Widget>[
-            const SizedBox(height: 14),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 620),
-              child: Text(lede!, style: body(size: 18, color: p.muted)),
-            ),
-          ],
+        ),
+        if (lede != null) ...<Widget>[
+          const SizedBox(height: 14),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 620),
+            child: Text(lede!, style: body(size: 18, color: p.muted)),
+          ),
         ],
+      ],
+    );
+  }
+}
+
+class TextActionButton extends StatelessWidget {
+  const TextActionButton({
+    required this.label,
+    required this.onTap,
+    required this.color,
+    this.icon,
+    super.key,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final Color color;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Pressable(
+      label: label,
+      onTap: onTap,
+      radius: 4,
+      focusColor: color,
+      child: Builder(
+        builder: (BuildContext context) {
+          final bool hot = HoverScope.of(context);
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                if (icon != null) ...<Widget>[
+                  Icon(icon, size: 18, color: color),
+                  const SizedBox(width: 6),
+                ],
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: body(size: 14, weight: 600, color: color).copyWith(
+                      decoration: hot ? TextDecoration.underline : null,
+                      decorationColor: color,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
+}
+
+class TwoColumn extends StatelessWidget {
+  const TwoColumn({required this.left, required this.right, super.key});
+
+  final Widget left;
+  final Widget right;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.sizeOf(context).width < 900) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[left, const SizedBox(height: 16), right],
+      );
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        SizedBox(width: 246, child: left),
+        Expanded(child: right),
+      ],
+    );
+  }
+}
+
+class BrandLink extends StatelessWidget {
+  const BrandLink.gitHub(
+      {this.onBlueprint = false, this.dense = false, super.key})
+      : label = 'GitHub',
+        url = PortfolioData.githubUrl;
+
+  const BrandLink.linkedIn(
+      {this.onBlueprint = false, this.dense = false, super.key})
+      : label = 'LinkedIn',
+        url = PortfolioData.linkedInUrl;
+
+  final String label;
+  final String url;
+  final bool onBlueprint;
+  final bool dense;
+
+  @override
+  Widget build(BuildContext context) {
+    final Palette p = context.palette;
+    final Color ink = onBlueprint ? p.blueprintInk : p.ink;
+    final Color edge = onBlueprint ? p.blueprintMuted : p.line;
+    return Tooltip(
+      message: label,
+      excludeFromSemantics: true,
+      child: Pressable(
+        label: label,
+        isLink: true,
+        focusColor: onBlueprint ? p.running : p.link,
+        onTap: () => openExternalLink(url),
+        child: Builder(
+          builder: (BuildContext context) {
+            final bool hot = HoverScope.of(context);
+            return AnimatedContainer(
+              duration: const Duration(milliseconds: 140),
+              width: dense ? 44 : 48,
+              height: dense ? 44 : 48,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: hot ? ink.withValues(alpha: .08) : Colors.transparent,
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: hot ? ink : edge, width: 1.5),
+              ),
+              child: CustomPaint(
+                size: const Size.square(20),
+                painter: _MarkPainter(
+                  label == 'GitHub' ? gitHubMark : linkedInMark,
+                  ink,
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _MarkPainter extends CustomPainter {
+  const _MarkPainter(this.mark, this.color);
+
+  final Path mark;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 24);
+    canvas.drawPath(mark, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_MarkPainter old) => old.color != color;
+}
+
+class GroupTitle extends StatelessWidget {
+  const GroupTitle(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        header: true,
+        child: Text(
+          text,
+          style: display(
+            size: 26,
+            weight: 700,
+            width: 90,
+            height: 1.15,
+            color: context.palette.ink,
+          ),
+        ),
+      );
+}
+
+/// Equal-height cards: three across, then two, then one as the page narrows.
+class CardGrid extends StatelessWidget {
+  const CardGrid({required this.children, this.gap = 20, super.key});
+
+  final List<Widget> children;
+  final double gap;
+
+  @override
+  Widget build(BuildContext context) {
+    final double width = MediaQuery.sizeOf(context).width;
+    final int across = width >= 980 ? 3 : (width >= 680 ? 2 : 1);
+    if (across == 1) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: gap,
+        children: children,
+      );
+    }
+    return Column(
+      spacing: gap,
+      children: <Widget>[
+        for (int i = 0; i < children.length; i += across)
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: gap,
+              children: <Widget>[
+                for (int k = i; k < i + across; k++)
+                  Expanded(
+                    child: k < children.length
+                        ? children[k]
+                        : const SizedBox.shrink(),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class MoreToggle extends StatelessWidget {
+  const MoreToggle({
+    required this.open,
+    required this.hidden,
+    required this.onTap,
+    super.key,
+  });
+
+  final bool open;
+  final int hidden;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        expanded: open,
+        child: TextActionButton(
+          label: open ? 'Show less' : 'See $hidden more',
+          icon: open ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+          color: context.palette.link,
+          onTap: onTap,
+        ),
+      );
+}
+
+class Panel extends StatelessWidget {
+  const Panel({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(22),
+        decoration: BoxDecoration(
+          color: context.palette.surface,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: context.palette.line),
+        ),
+        child: child,
+      );
 }

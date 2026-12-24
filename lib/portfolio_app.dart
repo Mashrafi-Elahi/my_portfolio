@@ -1,12 +1,17 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'platform/open_link.dart';
 import 'portfolio_data.dart';
+import 'ui/about_page.dart';
+import 'ui/agents.dart';
 import 'ui/common.dart';
 import 'ui/contact_dialog.dart';
 import 'ui/hero.dart';
 import 'ui/projects.dart';
 import 'ui/sections.dart';
+import 'ui/security_page.dart';
+import 'ui/sub_page.dart';
 import 'ui/tokens.dart';
 
 export 'ui/tokens.dart' show Palette;
@@ -30,6 +35,7 @@ class MashrafiPortfolioApp extends StatefulWidget {
 
 class _MashrafiPortfolioAppState extends State<MashrafiPortfolioApp> {
   late ThemeMode _mode = initialThemeMode();
+  final BuildDirector _director = BuildDirector();
 
   void _toggle(Brightness current) {
     setState(() {
@@ -41,33 +47,76 @@ class _MashrafiPortfolioAppState extends State<MashrafiPortfolioApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: '${PortfolioData.shortName}, builder of agentic software',
+      title: '${PortfolioData.shortName}: AI engineer and mobile developer',
       theme: buildTheme(Palette.light),
       darkTheme: buildTheme(Palette.dark),
+      themeAnimationDuration: const Duration(milliseconds: 600),
       themeMode: _mode,
-      home: Builder(
+      builder: (BuildContext context, Widget? child) =>
+          DirectorScope(director: _director, child: child!),
+      onGenerateRoute: (RouteSettings settings) => _route(settings.name ?? '/'),
+      onGenerateInitialRoutes: (String name) => <Route<void>>[
+        _route('/'),
+        if (_subPage(name) != null) _route(name),
+      ],
+    );
+  }
+
+  static Widget? _subPage(String name) {
+    if (name == securityRoute) {
+      return const SecurityPage(onContact: showContactForm);
+    }
+    if (name == aboutRoute) return const AboutPage(onContact: showContactForm);
+    for (final Note note in PortfolioData.notes) {
+      if (note.url == null && name == '$notesRoute${note.slug}') {
+        return NotePage(note: note);
+      }
+    }
+    return null;
+  }
+
+  Route<void> _route(String name) {
+    final Widget? page = _subPage(name);
+    if (page == null) {
+      return MaterialPageRoute<void>(
+        settings: const RouteSettings(name: '/'),
         builder: (BuildContext context) => PortfolioPage(
+          director: _director,
           onToggleTheme: () => _toggle(Theme.of(context).brightness),
         ),
-      ),
+      );
+    }
+    return PageRouteBuilder<void>(
+      settings: RouteSettings(name: name),
+      transitionDuration: const Duration(milliseconds: 500),
+      pageBuilder: (_, __, ___) => page,
+      transitionsBuilder: (_, Animation<double> a, __, Widget child) =>
+          FadeTransition(opacity: a, child: child),
     );
   }
 }
 
-enum PageSection { projects, experience, results, contact }
+enum PageSection { projects, experience, results, security, about, contact }
 
 extension on PageSection {
   String get label => switch (this) {
         PageSection.projects => 'Projects',
         PageSection.experience => 'Experience',
-        PageSection.results => 'Results',
+        PageSection.results => 'Hackathons',
+        PageSection.security => 'Security',
+        PageSection.about => 'About',
         PageSection.contact => 'Contact',
       };
 }
 
 class PortfolioPage extends StatefulWidget {
-  const PortfolioPage({required this.onToggleTheme, super.key});
+  const PortfolioPage({
+    required this.director,
+    required this.onToggleTheme,
+    super.key,
+  });
 
+  final BuildDirector director;
   final VoidCallback onToggleTheme;
 
   @override
@@ -87,6 +136,14 @@ class _PortfolioPageState extends State<PortfolioPage> {
   }
 
   void _goTo(PageSection section) {
+    if (section == PageSection.security) {
+      _security();
+      return;
+    }
+    if (section == PageSection.about) {
+      Navigator.of(context).pushNamed(aboutRoute);
+      return;
+    }
     final BuildContext? target = _anchors[section]?.currentContext;
     if (target == null) return;
     Scrollable.ensureVisible(
@@ -96,6 +153,29 @@ class _PortfolioPageState extends State<PortfolioPage> {
           : const Duration(milliseconds: 600),
       curve: Curves.easeInOutCubic,
     );
+  }
+
+  void _top() {
+    if (context.reduceMotion) {
+      _scroll.jumpTo(0);
+    } else {
+      _scroll.animateTo(
+        0,
+        duration: const Duration(milliseconds: 600),
+        curve: Curves.easeInOutCubic,
+      );
+    }
+  }
+
+  void _security() => Navigator.of(context).pushNamed(securityRoute);
+
+  void _agents() {
+    if (widget.director.playing.value) {
+      widget.director.stop();
+    } else {
+      _scroll.jumpTo(0);
+      widget.director.replay();
+    }
   }
 
   void _message() => showContactForm(context);
@@ -108,7 +188,10 @@ class _PortfolioPageState extends State<PortfolioPage> {
       body: Column(
         children: <Widget>[
           _Header(
+            onHome: _top,
             onNavigate: _goTo,
+            playing: widget.director.playing,
+            onAgents: _agents,
             onToggleTheme: widget.onToggleTheme,
             onCv: _cv,
           ),
@@ -128,18 +211,20 @@ class _PortfolioPageState extends State<PortfolioPage> {
                     key: _anchors[PageSection.projects],
                     child: const ProjectsSection(),
                   ),
+                  const AiProjectsSection(),
                   KeyedSubtree(
                     key: _anchors[PageSection.experience],
-                    child: const ExperienceSection(),
+                    child: ExperienceSection(onSecurity: _security),
                   ),
                   KeyedSubtree(
                     key: _anchors[PageSection.results],
                     child: const ResultsSection(),
                   ),
-                  const AboutSection(),
                   KeyedSubtree(
                     key: _anchors[PageSection.contact],
-                    child: ContactSection(onMessage: _message),
+                    child: ContactSection(
+                      onMessage: _message,
+                    ),
                   ),
                 ],
               ),
@@ -153,12 +238,18 @@ class _PortfolioPageState extends State<PortfolioPage> {
 
 class _Header extends StatelessWidget {
   const _Header({
+    required this.onHome,
     required this.onNavigate,
+    required this.playing,
+    required this.onAgents,
     required this.onToggleTheme,
     required this.onCv,
   });
 
+  final VoidCallback onHome;
   final ValueChanged<PageSection> onNavigate;
+  final ValueListenable<bool> playing;
+  final VoidCallback onAgents;
   final VoidCallback onToggleTheme;
   final VoidCallback onCv;
 
@@ -166,7 +257,7 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final Palette p = context.palette;
     final double width = MediaQuery.sizeOf(context).width;
-    final bool wide = width >= 860;
+    final bool wide = width >= 980;
     final bool dark = Theme.of(context).brightness == Brightness.dark;
 
     final Widget themeButton = IconButton(
@@ -178,6 +269,23 @@ class _Header extends StatelessWidget {
         color: p.ink,
       ),
     );
+
+    final Widget agentsButton = context.reduceMotion
+        ? const SizedBox.shrink()
+        : ValueListenableBuilder<bool>(
+            valueListenable: playing,
+            builder: (BuildContext context, bool on, _) => IconButton(
+              key: const Key('agents-toggle'),
+              tooltip: on ? 'Stop the agents' : 'Watch the agents build again',
+              onPressed: onAgents,
+              icon: Icon(
+                on
+                    ? Icons.stop_circle_outlined
+                    : Icons.play_circle_outline_rounded,
+                color: p.ink,
+              ),
+            ),
+          );
 
     return Material(
       color: p.ground,
@@ -193,12 +301,9 @@ class _Header extends StatelessWidget {
             child: Row(
               children: <Widget>[
                 Expanded(
-                  child: Text(
-                    PortfolioData.shortName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style:
-                        display(size: 20, weight: 760, width: 85, color: p.ink),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: HomeName(onTap: onHome),
                   ),
                 ),
                 if (wide) ...<Widget>[
@@ -213,8 +318,10 @@ class _Header extends StatelessWidget {
                   const SizedBox(width: 8),
                   _NavLink(label: 'CV', onTap: onCv),
                   const SizedBox(width: 8),
+                  agentsButton,
                   themeButton,
                 ] else ...<Widget>[
+                  agentsButton,
                   themeButton,
                   IconButton(
                     tooltip: 'Open navigation',
@@ -236,6 +343,7 @@ class _Header extends StatelessWidget {
       context: context,
       backgroundColor: p.surface,
       showDragHandle: true,
+      isScrollControlled: true,
       builder: (BuildContext sheet) {
         Widget item(String label, VoidCallback onTap) => ListTile(
               title: Text(
@@ -248,7 +356,7 @@ class _Header extends StatelessWidget {
               },
             );
         return SafeArea(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.only(bottom: 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,

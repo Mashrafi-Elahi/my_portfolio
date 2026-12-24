@@ -45,7 +45,7 @@ class ContactFormService {
       return const ContactFormResult(
         sent: false,
         message:
-            'The private inbox is not connected yet. Please try LinkedIn for now.',
+            'Messages are not switched on yet. Please reach me on LinkedIn for now.',
       );
     }
 
@@ -59,7 +59,7 @@ class ContactFormService {
             },
             body: jsonEncode(<String, String>{
               if (_accessKey.isNotEmpty) 'access_key': _accessKey,
-              'email': senderEmail.trim(),
+              if (senderEmail.trim().isNotEmpty) 'email': senderEmail.trim(),
               'subject': '[Portfolio] ${topic.trim()}',
               'message': details.trim(),
               'from_name': 'Mashrafi Elahi Portfolio',

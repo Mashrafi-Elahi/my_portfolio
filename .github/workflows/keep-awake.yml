@@ -1,0 +1,16 @@
+name: Keep the free backend awake
+
+on:
+  schedule:
+    - cron: "3,13,23,33,43,53 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Wake the MFS Super Agent backend
+        run: curl --fail --silent --show-error --output /dev/null --max-time 90 --retry 1 --write-out '%{http_code} in %{time_total}s\n' https://super-agent-backend-u4mp.onrender.com/docs

@@ -3,9 +3,9 @@
   "short_name": "Mashrafi",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#E8D9BF",
-  "theme_color": "#E8D9BF",
-  "description": "Mashrafi Elahi — full-stack engineer, Flutter developer, and security-focused CSE student.",
+  "background_color": "#2448C9",
+  "theme_color": "#2448C9",
+  "description": "AI engineer and mobile developer in Dhaka.",
   "orientation": "any",
   "prefer_related_applications": false,
   "icons": [
