@@ -178,9 +178,9 @@ class PortfolioData {
     'I\'m a regular at hackathons and competitions, from RUET and SUST to NASA Space Apps. I also played CTFs, so I tend to ask how something breaks before I call it finished.',
   ];
   static const String ambition =
-      'I want to be the engineer who can take an AI product from idea to launch and keep it secure. Mobile app security is what I\'m learning next.';
+      'I want to take AI products from idea to launch, prove they give the right answers, and keep them secure.';
   static const String lookingFor =
-      'Open to DevOps and product roles that mix software and security.';
+      'Looking for AI engineer roles, from internship to junior.';
 
   static const String location = 'Dhaka, Bangladesh';
   static const String linkedInUrl =
