@@ -12,6 +12,7 @@ import 'package:mashrafi_editorial_portfolio/portfolio_data.dart';
 import 'package:mashrafi_editorial_portfolio/ui/about_page.dart';
 import 'package:mashrafi_editorial_portfolio/ui/agents.dart';
 import 'package:mashrafi_editorial_portfolio/ui/binary_portrait.dart';
+import 'package:mashrafi_editorial_portfolio/ui/common.dart';
 import 'package:mashrafi_editorial_portfolio/ui/contact_dialog.dart';
 import 'package:mashrafi_editorial_portfolio/ui/portrait_grid.dart';
 import 'package:mashrafi_editorial_portfolio/ui/tokens.dart' show buildTheme;
@@ -359,6 +360,19 @@ void main() {
     await toggle('09');
     expect(find.byKey(const Key('project-repo-09')), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Enter and Space both press a focused button', (tester) async {
+    int pressed = 0;
+    await tester.pumpWidget(MaterialApp(
+      theme: buildTheme(Palette.light),
+      home: ActionButton(label: 'Go', onTap: () => pressed++),
+    ));
+    final BuildContext inside = tester.element(find.text('Go'));
+    Actions.invoke(inside, const ButtonActivateIntent());
+    expect(pressed, 1);
+    Actions.invoke(inside, const ActivateIntent());
+    expect(pressed, 2);
   });
 
   testWidgets('the name in the header goes back to the top', (tester) async {

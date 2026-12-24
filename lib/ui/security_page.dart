@@ -156,7 +156,7 @@ class _SecurityHero extends StatelessWidget {
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
           child: Text(
-            'I played CTFs with ${PortfolioData.ctfTeamName}. Now I\'m learning to test and break the kind of mobile apps I build.',
+            'I played CTFs with ${PortfolioData.ctfTeamName} and other teams. Now I\'m learning to test and break the kind of mobile apps I build.',
             style: body(size: 18, color: p.blueprintMuted),
           ),
         ),

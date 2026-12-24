@@ -174,7 +174,7 @@ class PortfolioData {
   static const String intro =
       'I turn ideas into working products with Flutter and AI. CSE undergraduate at Bangladesh University of Professionals, batch\u00A0of\u00A023.';
   static const List<String> about = <String>[
-    'I\'m Mashrafi, an AI engineer from Dhaka. I plan, build and ship apps, mostly in Flutter, with AI inside the product and AI agents helping me build it.',
+    'I\'m Mashrafi, an AI engineer from Dhaka. I plan, build and ship apps and backends, with AI inside the product and AI agents helping me build it.',
     'I\'m a regular at hackathons and competitions, from RUET and SUST to NASA Space Apps. I also played CTFs, so I tend to ask how something breaks before I call it finished.',
   ];
   static const String ambition =
@@ -244,7 +244,7 @@ class PortfolioData {
         'Malformed or unknown requests get a typed 400 error, never a guess',
       ],
       sample:
-          'GET /health\n200 {"status":"ok"}\n\nPOST /decide {}\n400 {"error":"MISSING_FIELD"}',
+          'TRANSFER 15,000 Taka\nto a new payee,\n15 min after a SIM swap\n\n200 HOLD\nACCOUNT_TAKEOVER',
       year: '2026',
       status: 'Live API',
       context: 'RUET CSE Fest 2K27',
@@ -291,7 +291,7 @@ class PortfolioData {
       year: '2026',
       status: 'Live',
       context: 'SUST Carnival Codex AI Hackathon',
-      team: 'Team Token Crusher',
+      team: 'Team Token Crusher. My part: the web dashboard',
       note:
           'The free backend can take a minute to wake up. Until then the page shows sample data.',
       liveUrl: 'https://superagent-web-virid.vercel.app',
@@ -320,7 +320,8 @@ class PortfolioData {
       year: '2026',
       status: 'Source',
       context: 'Kloud Technologies internship',
-      team: 'team of 6, I made the most commits',
+      team:
+          'team of 6. My part: sign-in, the summary API and the Railway deployment',
       repoUrl: 'https://github.com/Mashrafi-Elahi/rag_chat',
     ),
     projectPreview(
@@ -337,11 +338,10 @@ class PortfolioData {
       ],
       imagePath: 'assets/images/projects/travel-dashboard.jpg',
       year: '2026',
-      status: 'Live',
+      status: 'Source',
       context: 'Kloud Technologies internship',
       team: 'team of 6. My part: the app shell and merging the modules',
       note: 'A frontend with sample data.',
-      liveUrl: 'https://travel-agency-six-jet.vercel.app',
       repoUrl: 'https://github.com/Mashrafi-Elahi/travel-_agency',
     ),
     projectPreview(
@@ -361,6 +361,8 @@ class PortfolioData {
       year: '2026',
       status: 'Source',
       context: 'Kloud Technologies internship',
+      note:
+          'Replies come from a mock AI. The work here is the accounts, chat history and tests.',
       repoUrl: 'https://github.com/Mashrafi-Elahi/chatbot-drf/tree/dev',
     ),
     projectPreview(
@@ -459,15 +461,15 @@ class PortfolioData {
   /// Add a LabProject to either shelf and it replaces the "coming soon" line.
   static const List<AiShelf> aiShelves = <AiShelf>[
     AiShelf('I planned it, AI helped',
-        'My idea and my plan. I built a bit, and AI did the rest.'),
+        'My idea, plan and review. AI wrote most of the code.'),
     AiShelf(
         'AI did all of it',
-        'I gave the idea and let the agents run. Every line is theirs.',
+        'I set the goal and checked the result. Agents wrote the code.',
         <LabProject>[
           LabProject(
             'This portfolio',
-            'The site you are on. I gave the idea, the feedback and every "no, change that". AI agents wrote the code.',
-            'Flutter, custom animation, 30 automated tests',
+            'The site you are on. The idea, the feedback and every "no, change that" are mine.',
+            'Flutter, custom animation, tested before every release',
           ),
         ]),
   ];

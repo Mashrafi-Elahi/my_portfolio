@@ -51,6 +51,13 @@ class _PressableState extends State<Pressable> {
               return null;
             },
           ),
+          // Browsers send this one for Enter and the one above for Space.
+          ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
+            onInvoke: (_) {
+              widget.onTap();
+              return null;
+            },
+          ),
         },
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
